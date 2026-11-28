@@ -35,7 +35,7 @@ export const site = {
     title: '', // empty = "Ugyen Tenzin | Front-End Developer"
     description:
       'Ugyen Tenzin is a front-end developer from Bhutan building fast, well-crafted websites with React for restaurants, retail brands and travel businesses.',
-    siteUrl: '', // your live address, e.g. 'https://ugyentenzin.dev'. Enables canonical + preview image tags.
+    siteUrl: 'https://tenzinu52-web.github.io/MyPortfolio/',
     ogImage: '', // e.g. '/images/og.png' (1200×630). Needs siteUrl.
   },
 
