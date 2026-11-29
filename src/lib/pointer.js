@@ -15,14 +15,13 @@ let started = false
 export function startPointer() {
   if (started || typeof window === 'undefined') return
   started = true
-  window.addEventListener(
-    'pointermove',
-    (event) => {
-      pointer.clientX.set(event.clientX)
-      pointer.clientY.set(event.clientY)
-      pointer.x.set((event.clientX / window.innerWidth) * 2 - 1)
-      pointer.y.set((event.clientY / window.innerHeight) * 2 - 1)
-    },
-    { passive: true },
-  )
+  const track = (event) => {
+    pointer.clientX.set(event.clientX)
+    pointer.clientY.set(event.clientY)
+    pointer.x.set((event.clientX / window.innerWidth) * 2 - 1)
+    pointer.y.set((event.clientY / window.innerHeight) * 2 - 1)
+  }
+  window.addEventListener('pointermove', track, { passive: true })
+  // A tap on a touch screen has no move before it, so track the press too.
+  window.addEventListener('pointerdown', track, { passive: true })
 }

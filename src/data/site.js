@@ -31,7 +31,7 @@ export const site = {
   // Your CV for the "View CV" link. Put the PDF in public/ and use its path, e.g. '/cv.pdf'.
   cv: '',
 
-  showPlaceholderLabels: true,
+  showPlaceholderLabels: false,
 
   // ── SEO ────────────────────────────────────────────────────────────────────
   seo: {

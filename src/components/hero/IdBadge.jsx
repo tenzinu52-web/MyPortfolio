@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { motion, useAnimationFrame, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useAnimationFrame, useMotionTemplate, useMotionValue, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { site } from '../../data/site'
 import { pointer } from '../../lib/pointer'
 
 /*
  * The hero's ID badge: your photo and details on a card that hangs from a
- * lanyard. Drag it and it swings back on a spring; it also tilts towards the
- * mouse, with a soft sheen that follows the cursor.
+ * lanyard. Click it and it turns over; drag it and it follows the cursor, then
+ * swings back on a spring. It also tilts towards the mouse, with a soft sheen
+ * that follows the cursor.
  */
+
+const CLICK_SLOP = 6 // px a press can move and still count as a click
 
 const STRAP = 900 // px of lanyard above the card; most of it runs off the top of the section
 
@@ -32,7 +35,24 @@ export default function IdBadge({ ready, reduce }) {
 
   // Swing: a lightly damped spring, so a release sways a few times before settling.
   const swing = useSpring(0, { stiffness: 60, damping: 5.5, mass: 1.1 })
-  const pull = useSpring(0, { stiffness: 220, damping: 16 })
+
+  // Drag: the card follows the cursor, and swings back home when let go.
+  const dragX = useSpring(0, { stiffness: 260, damping: 20 })
+  const dragY = useSpring(0, { stiffness: 260, damping: 20 })
+  const moved = useRef(false)
+  // The card trails behind the motion like something hanging from a clip.
+  const lean = useSpring(
+    useTransform(useVelocity(dragX), (v) => Math.max(-22, Math.min(22, v / 70))),
+    { stiffness: 140, damping: 12 },
+  )
+
+  // Flip: click to turn the card over.
+  const [flipped, setFlipped] = useState(false)
+  const flip = useSpring(0, { stiffness: 110, damping: 15 })
+  useEffect(() => {
+    if (reduce) flip.jump(flipped ? 180 : 0)
+    else flip.set(flipped ? 180 : 0)
+  }, [flipped, reduce, flip])
 
   // Idle hanging motion: a slow pendulum from the lanyard, the card swinging a
   // little on its clip a beat behind, and a gentle twist on the strap.
@@ -51,10 +71,11 @@ export default function IdBadge({ ready, reduce }) {
     twist.set(amp.current * Math.sin(t * 0.6 + 0.5) * 7)
   })
   const rotate = useTransform([swing, sway], ([a, b]) => a + b)
+  const cardSwing = useTransform([hang, lean], ([a, b]) => a + b)
 
   // Tilt and sheen follow the mouse.
   const tiltYBase = useSpring(useTransform(pointer.x, (v) => (reduce ? 0 : v * 9)), { stiffness: 80, damping: 18 })
-  const tiltY = useTransform([tiltYBase, twist], ([a, b]) => a + b)
+  const tiltY = useTransform([tiltYBase, twist, flip], ([a, b, c]) => a + b + c)
   const tiltX = useSpring(useTransform(pointer.y, (v) => (reduce ? 0 : v * -6)), { stiffness: 80, damping: 18 })
   const shineX = useTransform(pointer.x, (v) => `${50 + v * 45}%`)
   const shineY = useTransform(pointer.y, (v) => `${40 + v * 40}%`)
@@ -91,7 +112,9 @@ export default function IdBadge({ ready, reduce }) {
   }, [ready, reduce, swing])
 
   const onPointerDown = (event) => {
-    if (reduce || event.button !== 0) return
+    if (event.button !== 0) return
+    moved.current = false
+    if (reduce) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = { x: event.clientX, y: event.clientY }
   }
@@ -99,14 +122,25 @@ export default function IdBadge({ ready, reduce }) {
     if (!drag.current) return
     const dx = event.clientX - drag.current.x
     const dy = event.clientY - drag.current.y
-    // Angle of the lanyard if its far end stays put and the card follows the pointer.
-    swing.set(Math.max(-28, Math.min(28, (Math.atan2(dx, STRAP * 0.35) * 180) / Math.PI)))
-    pull.set(Math.max(-10, Math.min(40, dy * 0.35)))
+    if (!moved.current && Math.hypot(dx, dy) < CLICK_SLOP) return
+    moved.current = true
+    dragX.set(dx)
+    dragY.set(dy)
   }
   const onPointerUp = () => {
     drag.current = null
-    swing.set(0)
-    pull.set(0)
+    dragX.set(0)
+    dragY.set(0)
+  }
+  const onClick = () => {
+    if (moved.current) return
+    setFlipped((f) => !f)
+  }
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      setFlipped((f) => !f)
+    }
   }
 
   const strapText = `${site.name.toUpperCase()} · PORTFOLIO · `.repeat(14)
@@ -118,7 +152,7 @@ export default function IdBadge({ ready, reduce }) {
         animate={ready || reduce ? { y: 0, opacity: 1 } : undefined}
         transition={{ type: 'spring', stiffness: 70, damping: 13, delay: 0.25 }}
       >
-        <motion.div style={{ rotate, y: pull, transformOrigin: `50% -${STRAP}px` }}>
+        <motion.div style={{ rotate, x: dragX, y: dragY, transformOrigin: `50% -${STRAP}px` }}>
           {/* Lanyard */}
           <div
             aria-hidden="true"
@@ -131,7 +165,7 @@ export default function IdBadge({ ready, reduce }) {
           </div>
 
           {/* Clip and card swing a little on the clip, a beat behind the lanyard */}
-          <motion.div style={{ rotate: hang, transformOrigin: "50% 0%" }}>
+          <motion.div style={{ rotate: cardSwing, transformOrigin: '50% 0%' }}>
           {/* Clip */}
           <div aria-hidden="true" className="relative z-10 mx-auto -mb-3 flex h-11 w-[4.5rem] items-end justify-center rounded-xl bg-gradient-to-b from-[#3a3a42] to-[#0e0e11] pb-1.5 shadow-[0_6px_14px_-4px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.18)]">
             <span className="h-3 w-3 rounded-full bg-gradient-to-br from-[#d8d8de] to-[#7c7c86] shadow-inner" />
@@ -139,13 +173,22 @@ export default function IdBadge({ ready, reduce }) {
 
           {/* Card */}
           <motion.div
+            role="button"
+            tabIndex={0}
+            data-cursor-on="dark"
+            aria-pressed={flipped}
+            aria-label={flipped ? 'Turn the ID badge back to the front' : 'Turn the ID badge over'}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            onClick={onClick}
+            onKeyDown={onKeyDown}
             style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }}
-            className="relative cursor-grab touch-pan-y overflow-hidden rounded-[30px] bg-[#0f0f12] p-4 text-white shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55),0_12px_30px_-12px_rgb(0_0_0/0.35)] ring-1 ring-white/10 active:cursor-grabbing sm:p-5"
+            className="preserve-3d relative cursor-grab touch-none rounded-[30px] outline-none focus-visible:ring-2 focus-visible:ring-[#e7b54a] active:cursor-grabbing"
           >
+          {/* Front */}
+          <div className="backface-hidden relative overflow-hidden rounded-[30px] bg-[#0f0f12] p-4 text-white shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55),0_12px_30px_-12px_rgb(0_0_0/0.35)] ring-1 ring-white/10 sm:p-5">
             {/* Slot punched for the clip */}
             <div aria-hidden="true" className="mx-auto mb-3 h-2.5 w-20 rounded-full bg-bg shadow-[inset_0_1px_3px_rgb(0_0_0/0.35)]" />
 
@@ -183,13 +226,50 @@ export default function IdBadge({ ready, reduce }) {
 
             {/* Sheen that follows the mouse */}
             <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[30px]" style={{ background: reduce ? undefined : sheen }} />
+          </div>
+
+          {/* Back */}
+          <div
+            aria-hidden={!flipped}
+            className="backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-[30px] bg-[#0f0f12] p-4 text-white shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55),0_12px_30px_-12px_rgb(0_0_0/0.35)] ring-1 ring-white/10 [transform:rotateY(180deg)] sm:p-5"
+          >
+            <div aria-hidden="true" className="mx-auto mb-3 h-2.5 w-20 rounded-full bg-bg shadow-[inset_0_1px_3px_rgb(0_0_0/0.35)]" />
+
+            <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7b54a]">
+              <span>Contact</span>
+              <span>{site.initials}</span>
+            </div>
+
+            <div className="grid flex-1 place-items-center">
+              <span className="grid size-28 place-items-center rounded-full border border-[#e7b54a]/40 font-mono text-4xl font-bold tracking-[-0.04em] text-[#e7b54a]">
+                {site.initials}
+              </span>
+            </div>
+
+            <dl className="space-y-3 border-t border-dashed border-white/15 pt-4 text-sm">
+              {[
+                ['Email', site.email],
+                ['Based in', site.location],
+                ['Studying', site.college?.short],
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-3">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">{label}</dt>
+                    <dd className="truncate font-medium">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+
+            <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">Click to turn back</p>
+          </div>
           </motion.div>
           </motion.div>
         </motion.div>
       </motion.div>
 
       <p aria-hidden="true" className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted max-lg:hidden">
-        Drag the badge
+        Click to flip · drag to move
       </p>
     </div>
   )

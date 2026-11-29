@@ -78,6 +78,7 @@ function SkillGroup({ group, index, total }) {
   return (
     <div
       tabIndex={0}
+      data-cursor-on="dark"
       className={cn(
         'group/card glass relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 text-ink outline-none transition-[color,box-shadow]',
         'hover:text-white hover:shadow-soft-lg focus-visible:text-white',

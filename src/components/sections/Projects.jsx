@@ -6,7 +6,6 @@ import { GithubIcon } from '../../lib/icons'
 import { lockScroll } from '../../lib/scroll'
 import { cn, hostname, isRealUrl } from '../../lib/utils'
 import Button from '../ui/Button'
-import Placeholder from '../ui/Placeholder'
 import Reveal from '../ui/Reveal'
 import Section from '../ui/Section'
 import SectionHeading from '../ui/SectionHeading'
@@ -314,20 +313,18 @@ function ProjectModal({ index, onClose, onStep }) {
             </ul>
           )}
 
-          <div className="mt-6">
-            <p className="eyebrow">Built with</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {project.tech.length ? (
-                project.tech.map((tech) => (
+          {project.tech?.length > 0 && (
+            <div className="mt-6">
+              <p className="eyebrow">Built with</p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {project.tech.map((tech) => (
                   <span key={tech} className="rounded-full border border-line-strong px-3 py-1 text-xs font-medium text-ink-2">
                     {tech}
                   </span>
-                ))
-              ) : (
-                <Placeholder>Add the technologies</Placeholder>
-              )}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-8 flex flex-wrap gap-2 lg:mt-auto lg:pt-8">
             <Button href={project.demo} magnetic={false}>

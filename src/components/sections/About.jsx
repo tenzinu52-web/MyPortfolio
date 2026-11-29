@@ -2,9 +2,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, AtSign, Briefcase, GraduationCap, MapPin, User } from 'lucide-react'
 import { site } from '../../data/site'
 import { Icon, GithubIcon } from '../../lib/icons'
-import { isRealEmail, isRealUrl, prettyUrl, showPlaceholder } from '../../lib/utils'
+import { isRealEmail, isRealUrl, prettyUrl } from '../../lib/utils'
 import CollegeText from '../ui/CollegeText'
-import Placeholder from '../ui/Placeholder'
 import Reveal from '../ui/Reveal'
 import Section from '../ui/Section'
 import SectionHeading from '../ui/SectionHeading'
@@ -169,11 +168,12 @@ function Fact({ fact, index }) {
           href={fact.href}
           {...(fact.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           className={classes}
+          data-cursor-on="dark"
         >
           {body}
         </a>
       ) : (
-        <div tabIndex={0} className={classes}>
+        <div tabIndex={0} className={classes} data-cursor-on="dark">
           {body}
         </div>
       )}
@@ -200,11 +200,6 @@ export default function About() {
               <CollegeText>{paragraph}</CollegeText>
             </Reveal>
           ))}
-          {showPlaceholder(about, site) && (
-            <Reveal className="mt-5">
-              <Placeholder>Draft copy. Rewrite in your own words</Placeholder>
-            </Reveal>
-          )}
 
           <div className="mt-10 grid gap-3 sm:grid-cols-2">
             {FACTS.map((fact, i) => (
@@ -222,7 +217,7 @@ export default function About() {
         </Reveal>
         <ul className="mt-6 border-t border-line-strong">
           {about.interests.map((interest, i) => (
-            <Reveal as="li" key={interest.title} delay={0.06 * i} className="group relative overflow-hidden border-b border-line-strong">
+            <Reveal as="li" key={interest.title} delay={0.06 * i} className="group relative overflow-hidden border-b border-line-strong" data-cursor-on="ink">
               <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" />
               <div className="relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-1 py-6 transition-colors duration-300 sm:grid-cols-[4rem_minmax(0,1.1fr)_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-3 sm:py-8">
                 <span className="font-mono text-sm text-muted transition-colors duration-300 group-hover:text-accent">

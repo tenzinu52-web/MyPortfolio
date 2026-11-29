@@ -4,7 +4,6 @@ import { ArrowUpRight, AtSign, CircleAlert, CircleCheck, LoaderCircle, MapPin, S
 import { site } from '../../data/site'
 import { GithubIcon, InstagramIcon } from '../../lib/icons'
 import { cn, isRealEmail, isRealUrl, prettyUrl } from '../../lib/utils'
-import Placeholder from '../ui/Placeholder'
 import Reveal from '../ui/Reveal'
 import Section from '../ui/Section'
 import SectionHeading from '../ui/SectionHeading'
@@ -57,7 +56,7 @@ function ContactLinks() {
     { label: 'GitHub', value: prettyUrl(site.socials.github), href: site.socials.github, icon: GithubIcon, real: isRealUrl(site.socials.github) },
     { label: 'Instagram', value: '@' + prettyUrl(site.socials.instagram).replace('instagram.com/', ''), href: site.socials.instagram, icon: InstagramIcon, real: isRealUrl(site.socials.instagram) },
     site.location && { label: 'Location', value: site.location, icon: MapPin, plain: true },
-  ].filter(Boolean)
+  ].filter((row) => row && (row.real || row.plain))
 
   return (
     <ul className="mt-10 space-y-2.5">
@@ -70,11 +69,7 @@ function ContactLinks() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{row.label}</span>
-              {row.real || row.plain ? (
-                <span className="block truncate font-medium text-ink">{row.value}</span>
-              ) : (
-                <Placeholder className="mt-1">Add yours</Placeholder>
-              )}
+              <span className="block truncate font-medium text-ink">{row.value}</span>
             </span>
             {row.real && (
               <ArrowUpRight size={18} className="shrink-0 text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />

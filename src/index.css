@@ -5,6 +5,19 @@
 /* Dark mode follows the .dark class on <html>, set by the theme toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Hover styles also apply on touch screens, where a tap triggers them, so the
+   cards that turn black on hover do so on a tap too. (Tailwind's default only
+   applies hover on devices with a mouse.) */
+@custom-variant hover (&:hover);
+
+/* Mobile browsers only give :hover to elements that look clickable. */
+@layer base {
+  [data-cursor-on] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
 /* ── Colour tokens ───────────────────────────────────────────────────────────
    Light is the default. Every pair used for text is checked to WCAG AA or better. */
 :root {
@@ -169,6 +182,7 @@
     perspective: 1200px;
   }
   .backface-hidden {
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
   }
 }
