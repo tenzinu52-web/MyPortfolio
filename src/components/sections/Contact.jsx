@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, AtSign, CircleAlert, CircleCheck, LoaderCircle, MapPin, Send } from 'lucide-react'
 import { site } from '../../data/site'
-import { GithubIcon, LinkedinIcon } from '../../lib/icons'
+import { GithubIcon, InstagramIcon } from '../../lib/icons'
 import { cn, isRealEmail, isRealUrl, prettyUrl } from '../../lib/utils'
 import Placeholder from '../ui/Placeholder'
 import Reveal from '../ui/Reveal'
@@ -55,7 +55,7 @@ function ContactLinks() {
   const rows = [
     { label: 'Email', value: site.email, href: `mailto:${site.email}`, icon: AtSign, real: isRealEmail(site.email) },
     { label: 'GitHub', value: prettyUrl(site.socials.github), href: site.socials.github, icon: GithubIcon, real: isRealUrl(site.socials.github) },
-    { label: 'LinkedIn', value: prettyUrl(site.socials.linkedin), href: site.socials.linkedin, icon: LinkedinIcon, real: isRealUrl(site.socials.linkedin) },
+    { label: 'Instagram', value: '@' + prettyUrl(site.socials.instagram).replace('instagram.com/', ''), href: site.socials.instagram, icon: InstagramIcon, real: isRealUrl(site.socials.instagram) },
     site.location && { label: 'Location', value: site.location, icon: MapPin, plain: true },
   ].filter(Boolean)
 

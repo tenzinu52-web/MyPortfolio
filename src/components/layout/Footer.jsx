@@ -1,6 +1,6 @@
 import { Mail } from 'lucide-react'
 import { site } from '../../data/site'
-import { GithubIcon, LinkedinIcon } from '../../lib/icons'
+import { GithubIcon, InstagramIcon } from '../../lib/icons'
 import { scrollToId } from '../../lib/scroll'
 import { isRealUrl } from '../../lib/utils'
 import Reveal from '../ui/Reveal'
@@ -8,7 +8,7 @@ import Reveal from '../ui/Reveal'
 export default function Footer() {
   const socials = [
     { label: 'GitHub', href: site.socials.github, icon: GithubIcon },
-    { label: 'LinkedIn', href: site.socials.linkedin, icon: LinkedinIcon },
+    { label: 'Instagram', href: site.socials.instagram, icon: InstagramIcon },
     { label: 'Email', href: `mailto:${site.email}`, icon: Mail },
   ].filter((s) => s.href.startsWith('mailto:') || isRealUrl(s.href))
 
@@ -19,16 +19,7 @@ export default function Footer() {
           {site.contact.closing}
         </Reveal>
 
-        <Reveal
-          as="p"
-          delay={0.05}
-          aria-hidden="true"
-          className="mt-10 select-none text-center text-[clamp(3.5rem,15vw,13rem)] font-semibold leading-[0.85] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_var(--line-strong)] [background:linear-gradient(180deg,var(--ink),transparent_95%)] [-webkit-background-clip:text] [background-clip:text]"
-        >
-          {site.name}
-        </Reveal>
-
-        <div className="mt-14 flex flex-col items-center justify-between gap-6 border-t border-line pt-8 md:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-line pt-8 md:flex-row">
           <nav aria-label="Footer">
             <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
               {site.nav.map((item) => (

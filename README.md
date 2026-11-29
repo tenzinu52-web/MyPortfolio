@@ -44,7 +44,7 @@ Same as before:
 
 | Piece | File |
 | --- | --- |
-| 3D hero (portrait disc, chrome frame, orbits, floating shapes, particles) | `src/components/hero/HeroScene.jsx`, lazy-loaded |
+| Hero ID badge on a lanyard (drag to swing, mouse tilt) | `src/components/hero/IdBadge.jsx` |
 | Hero text intro, floating cards, mouse parallax | `src/components/hero/Hero.jsx` (GSAP + Framer Motion) |
 | Loading screen | `src/components/layout/Loader.jsx` |
 | Floating pill nav with animated indicator, theme toggle | `src/components/layout/Navbar.jsx` |

@@ -23,8 +23,11 @@ export const site = {
   email: 'tenzinu52@gmail.com',
   socials: {
     github: 'https://github.com/tenzinu52-web',
-    linkedin: 'https://www.linkedin.com/in/your-username', // PLACEHOLDER: add yours
+    instagram: 'https://www.instagram.com/ten_zin_ut/'
   },
+  // Your college. Every mention of GCIT on the site links here.
+  college: { name: 'Gyalpozhing College of Information Technology', short: 'GCIT', url: 'https://www.gcit.edu.bt/' },
+
   // Your CV for the "View CV" link. Put the PDF in public/ and use its path, e.g. '/cv.pdf'.
   cv: '',
 
@@ -62,8 +65,8 @@ export const site = {
     cards: [
       { icon: 'MapPin', label: 'Based in', value: 'Bhutan' },
       { icon: 'GraduationCap', label: 'Studying', value: 'Computer Science, GCIT' },
+      { icon: 'Sparkles', label: 'Focus', value: 'AI & Full-Stack Development' },
       { icon: 'Layers', label: 'Websites shipped', value: '{projectCount}' },
-      { icon: 'Sparkles', label: 'Focus', value: 'AI & full-stack' },
     ],
   },
 
@@ -75,7 +78,6 @@ export const site = {
       "I'm studying computer science, specialising in AI and full-stack development, at Gyalpozhing College of Information Technology in Thimphu. Outside class I learn by building. I started with HTML and CSS, then moved on to JavaScript, React and the tools around them.",
       "I'm based in Bhutan and work mostly with small businesses: restaurants, retail brands and travel. The front end is where I'm strongest, but I'm increasingly drawn to the whole product: APIs, databases and the AI features that are becoming part of everyday software.",
     ],
-    placeholder: true, // Draft copy. Rewrite in your own words, then delete this line.
     interests: [
       { icon: 'Monitor', title: 'Web development', text: 'Responsive, well-crafted interfaces.' },
       { icon: 'BrainCircuit', title: 'Artificial intelligence', text: 'How AI works and how to build with it.' },
@@ -90,35 +92,35 @@ export const site = {
     {
       period: '2025 to 2029',
       category: 'Education',
-      title: 'Bachelor of Computer Science (AI & Fullstack Development)',
-      org: 'Gyalpozhing College of Information Technology, Royal University of Bhutan · Thimphu',
-      text: 'A four-year degree in the School of Future Computing. Modules include back-end web development, machine learning, deep learning, natural language processing and mobile app development, finishing with an industry capstone project.',
+      title: 'Computer Science, AI & Full-Stack',
+      org: 'GCIT, Royal University of Bhutan · Thimphu',
+      text: "A four-year bachelor's in the School of Future Computing. Back-end development, machine learning, deep learning, NLP and mobile apps are all on the syllabus, and the final year ends with an industry capstone project.",
       tags: ['Full-stack', 'Machine learning', 'Mobile'],
     },
     {
       period: '20XX to present',
       category: 'Client work',
-      title: 'Freelance web developer',
-      org: 'Restaurants, retail and services in Bangkok',
-      text: 'Websites for Klean Khao, MOR.BKK and Culture Barbershop BKK: menus and ordering, a streetwear storefront, and service lists with online booking.',
+      title: 'Freelancing for businesses',
+      org: 'Klean Khao · MOR.BKK · Culture Barbershop BKK',
+      text: 'Three businesses, three different jobs. Klean Khao needed its menu and ordering online, MOR.BKK needed a storefront for its streetwear, and Culture Barbershop BKK needed its services listed with online booking.',
       tags: ['React', 'Responsive design', 'Client projects'],
       placeholder: true, // add the year you started, then delete this line
     },
     {
       period: '20XX',
       category: 'Own projects',
-      title: 'Travel and education websites',
+      title: 'Sites built around the trip',
       org: 'Global Youth Expedition · Siam Local Trip',
-      text: 'Sites for an expedition programme for Bhutanese high school students and a Thailand travel business, with trip itineraries, a destination map and WhatsApp contact.',
+      text: 'One runs expeditions for Bhutanese high school students, the other sells tours in Thailand. Both sites put the trip first: day-by-day itineraries, a destination map, and a WhatsApp button for questions.',
       tags: ['Content design', 'Maps', 'Travel'],
       placeholder: true, // add the year, then delete this line
     },
     {
       period: '20XX',
       category: 'Learning',
-      title: 'First lines of code',
+      title: 'Where it started',
       org: 'Self-taught',
-      text: 'Started with HTML and CSS, then moved on to JavaScript, React and the tools around them, learning by building real pages.',
+      text: 'HTML and CSS first, then JavaScript, then React. I learned most of it by building real pages and fixing whatever broke.',
       tags: ['HTML', 'CSS', 'JavaScript'],
       placeholder: true, // add the year, then delete this line
     },
@@ -135,38 +137,38 @@ export const site = {
         title: 'Frontend',
         icon: 'Palette',
         items: [
-          { name: 'HTML', icon: 'siHtml5' },
-          { name: 'CSS', icon: 'siCss' },
-          { name: 'JavaScript', icon: 'siJavascript' },
-          { name: 'React', icon: 'siReact' },
+          { name: 'HTML', icon: 'siHtml5', note: 'Structure' },
+          { name: 'CSS', icon: 'siCss', note: 'Layout & motion' },
+          { name: 'JavaScript', icon: 'siJavascript', note: 'Interactivity' },
+          { name: 'React', icon: 'siReact', note: 'UI components' },
         ],
       },
       {
         title: 'Backend',
         icon: 'Server',
         items: [
-          { name: 'Node.js', icon: 'siNodedotjs' },
-          { name: 'Express.js', icon: 'siExpress' },
-          { name: 'MySQL', icon: 'siMysql' },
+          { name: 'Node.js', icon: 'siNodedotjs', note: 'Server runtime' },
+          { name: 'Express.js', icon: 'siExpress', note: 'REST APIs' },
+          { name: 'MySQL', icon: 'siMysql', note: 'Relational data' },
         ],
       },
       {
         title: 'Programming',
         icon: 'Code',
         items: [
-          { name: 'Java', icon: 'siOpenjdk' },
-          { name: 'Python', icon: 'siPython' },
-          { name: 'JavaScript', icon: 'siJavascript' },
+          { name: 'Java', icon: 'siOpenjdk', note: 'Object-oriented' },
+          { name: 'Python', icon: 'siPython', note: 'Scripting & AI' },
+          { name: 'JavaScript', icon: 'siJavascript', note: 'Language of the web' },
         ],
       },
       {
         title: 'Tools',
         icon: 'Wrench',
         items: [
-          { name: 'Git', icon: 'siGit' },
-          { name: 'GitHub', icon: 'siGithub' },
-          { name: 'VS Code', icon: 'SquareCode', color: '#007ACC' },
-          { name: 'Figma', icon: 'siFigma' },
+          { name: 'Git', icon: 'siGit', note: 'Version control' },
+          { name: 'GitHub', icon: 'siGithub', note: 'Code & deploys' },
+          { name: 'VS Code', icon: 'SquareCode', color: '#007ACC', note: 'Editor' },
+          { name: 'Figma', icon: 'siFigma', note: 'Design & handoff' },
         ],
       },
     ],

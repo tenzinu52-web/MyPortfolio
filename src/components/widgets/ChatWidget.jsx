@@ -56,11 +56,12 @@ const TOPICS = [
   {
     id: 'contact',
     chip: 'Contact',
-    match: /contact|email|mail|reach|talk|message|github|linkedin|social/,
+    match: /contact|email|mail|reach|talk|message|github|instagram|insta|social/,
     answer: () => ({
       text: [
         isRealEmail(site.email) && `Email: ${site.email}.`,
         isRealUrl(site.socials.github) && `GitHub: ${site.socials.github.replace(/^https?:\/\//, '')}.`,
+        isRealUrl(site.socials.instagram) && 'Instagram: @ten_zin_ut.',
         'Or use the contact form.',
       ]
         .filter(Boolean)

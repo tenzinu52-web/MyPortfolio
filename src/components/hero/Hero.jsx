@@ -1,72 +1,22 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useSpring, useTransform } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ArrowRight, Mail } from 'lucide-react'
 import { site } from '../../data/site'
-import { pointer } from '../../lib/pointer'
 import { scrollToId } from '../../lib/scroll'
-import { Icon, GithubIcon, LinkedinIcon } from '../../lib/icons'
+import { GithubIcon, InstagramIcon } from '../../lib/icons'
 import { cn, isRealUrl } from '../../lib/utils'
-import { useTheme } from '../../hooks/useTheme'
+import IdBadge from './IdBadge'
+import CollegeText from '../ui/CollegeText'
 import Button from '../ui/Button'
 
 gsap.registerPlugin(useGSAP)
 
-const HeroScene = lazy(() => import('./HeroScene'))
-
-const cardText = (value) => value.replace('{projectCount}', String(site.portfolio.projects.length))
-
-// Where each floating card sits around the 3D object, and how far it drifts with the mouse.
-const CARD_SPOTS = [
-  'left-[-2%] top-[12%] sm:left-[-4%]',
-  'right-[-2%] top-[6%] sm:right-[-3%]',
-  'right-[-1%] bottom-[16%] sm:right-[-5%]',
-  'left-[0%] bottom-[8%] sm:left-[-2%]',
-]
-const DEPTHS = [22, -18, 26, -24]
-
-function FloatingCard({ card, index, reduce }) {
-  const x = useSpring(useTransform(pointer.x, (v) => v * DEPTHS[index]), { stiffness: 60, damping: 18 })
-  const y = useSpring(useTransform(pointer.y, (v) => v * DEPTHS[index] * 0.7), { stiffness: 60, damping: 18 })
-  return (
-    <motion.div data-hero-card="" style={reduce ? undefined : { x, y }} className={cn('absolute z-10', CARD_SPOTS[index], index > 1 && 'max-sm:hidden')}>
-      <motion.div
-        animate={reduce ? undefined : { y: [0, -8, 0] }}
-        transition={{ duration: 5 + index * 0.7, repeat: Infinity, ease: 'easeInOut', delay: index * 0.4 }}
-        className="glass flex items-center gap-3 rounded-2xl py-2.5 pl-2.5 pr-4"
-      >
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-bg">
-          <Icon name={card.icon} size={16} strokeWidth={2} />
-        </span>
-        <span className="leading-tight">
-          <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{card.label}</span>
-          <span className="block whitespace-nowrap text-sm font-semibold text-ink">{cardText(card.value)}</span>
-        </span>
-      </motion.div>
-    </motion.div>
-  )
-}
-
-/** Shown while the 3D scene loads, and if WebGL isn't available. */
-function StaticPortrait() {
-  const [left, top, size] = site.hero.portraitCrop
-  return (
-    <div className="absolute inset-[17%] overflow-hidden rounded-full border-[6px] shadow-soft-lg" style={{ borderColor: "var(--solid)" }}>
-      <img
-        src={site.hero.portrait}
-        alt=""
-        className="absolute max-w-none"
-        style={{ width: `${100 / size}%`, left: `${(-left / size) * 100}%`, top: `${(-top / size) * 100}%` }}
-      />
-    </div>
-  )
-}
-
 function SocialRail() {
   const links = [
     { label: 'GitHub', href: site.socials.github, icon: GithubIcon },
-    { label: 'LinkedIn', href: site.socials.linkedin, icon: LinkedinIcon },
+    { label: 'Instagram', href: site.socials.instagram, icon: InstagramIcon },
     { label: 'Email', href: `mailto:${site.email}`, icon: Mail },
   ]
   return (
@@ -107,39 +57,24 @@ function SocialRail() {
 
 export default function Hero({ ready }) {
   const root = useRef(null)
-  const stage = useRef(null)
   const reduce = useReducedMotion()
-  const { dark } = useTheme()
-  const [inView, setInView] = useState(true)
   const [first, ...rest] = site.name.split(' ')
   const lines = [first, rest.join(' ')].filter(Boolean)
-
-  // Stop rendering the 3D scene while it is scrolled out of view.
-  useEffect(() => {
-    const el = stage.current
-    if (!el) return undefined
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '100px' })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
 
   useGSAP(
     () => {
       if (reduce) return
       const chars = gsap.utils.toArray('[data-char]')
       const fades = gsap.utils.toArray('[data-hero-fade]')
-      const cards = gsap.utils.toArray('[data-hero-card]')
       if (!ready) {
         gsap.set(chars, { yPercent: 110 })
         gsap.set(fades, { autoAlpha: 0, y: 24 })
-        gsap.set(cards, { autoAlpha: 0, scale: 0.85 })
         return
       }
       gsap
         .timeline({ defaults: { ease: 'expo.out' } })
         .to(chars, { yPercent: 0, duration: 1.2, stagger: 0.035 }, 0.1)
         .to(fades, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.07 }, 0.35)
-        .to(cards, { autoAlpha: 1, scale: 1, duration: 1, stagger: 0.12, ease: 'back.out(1.6)' }, 0.8)
     },
     { scope: root, dependencies: [ready, reduce] },
   )
@@ -148,9 +83,9 @@ export default function Hero({ ready }) {
     <section
       id="home"
       ref={root}
-      className="relative flex min-h-[100svh] items-center overflow-hidden pb-20 pt-32 sm:pt-36 lg:pb-16"
+      className="relative flex min-h-[100svh] items-center overflow-hidden pb-20 pt-28 sm:pt-32 lg:pb-16"
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:px-10">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:px-10">
         {/* Text */}
         <div className="relative z-10 max-w-2xl">
           <div data-hero-fade="" className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm">
@@ -181,7 +116,7 @@ export default function Hero({ ready }) {
             {site.hero.tagline}
           </p>
           <p data-hero-fade="" className="mt-4 max-w-lg text-pretty leading-relaxed text-muted">
-            {site.hero.bio}
+            <CollegeText>{site.hero.bio}</CollegeText>
           </p>
 
           <div data-hero-fade="" className="mt-9 flex flex-wrap items-center gap-3">
@@ -199,18 +134,9 @@ export default function Hero({ ready }) {
           </div>
         </div>
 
-        {/* 3D object */}
-        <div ref={stage} className="relative mx-auto aspect-square w-full max-w-[min(620px,92vw)]">
-          <div data-hero-fade="" className="absolute inset-0">
-            <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle,var(--glow-a),transparent_65%)] blur-2xl" />
-            <Suspense fallback={<StaticPortrait />}>
-              <HeroScene dark={dark} reduce={reduce} active={inView} />
-            </Suspense>
-          </div>
-          <span className="sr-only">{site.hero.portraitAlt}</span>
-          {site.hero.cards.map((card, i) => (
-            <FloatingCard key={card.label} card={card} index={i} reduce={reduce} />
-          ))}
+        {/* ID badge on a lanyard. On smaller screens it comes first, so the lanyard never crosses the text. */}
+        <div className="max-lg:order-first max-lg:pb-4">
+          <IdBadge ready={ready} reduce={reduce} />
         </div>
       </div>
 
@@ -218,7 +144,7 @@ export default function Hero({ ready }) {
         type="button"
         data-hero-fade=""
         onClick={() => scrollToId('about')}
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-muted transition-colors hover:text-ink sm:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-muted transition-colors hover:text-ink lg:flex"
       >
         <span className="font-mono uppercase tracking-[0.2em]">Scroll</span>
         <span className="grid h-10 w-6 place-items-start justify-center rounded-full border border-line-strong p-1">

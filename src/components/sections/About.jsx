@@ -3,6 +3,7 @@ import { ArrowUpRight, AtSign, Briefcase, GraduationCap, MapPin, User } from 'lu
 import { site } from '../../data/site'
 import { Icon, GithubIcon } from '../../lib/icons'
 import { isRealEmail, isRealUrl, prettyUrl, showPlaceholder } from '../../lib/utils'
+import CollegeText from '../ui/CollegeText'
 import Placeholder from '../ui/Placeholder'
 import Reveal from '../ui/Reveal'
 import Section from '../ui/Section'
@@ -15,7 +16,7 @@ const FACTS = [
   { icon: User, label: 'Name', value: site.name },
   { icon: Briefcase, label: 'Role', value: site.role },
   { icon: MapPin, label: 'Based in', value: site.location },
-  education && { icon: GraduationCap, label: 'Studying', value: `Computer Science, GCIT · ${education.period.replace(' to ', '–')}` },
+  education && { icon: GraduationCap, label: 'Studying', value: `Computer Science, GCIT · ${education.period.replace(' to ', '–')}`, href: site.college?.url },
   isRealEmail(site.email) && { icon: AtSign, label: 'Email', value: site.email, href: `mailto:${site.email}` },
   isRealUrl(site.socials.github) && {
     icon: GithubIcon,
@@ -121,26 +122,48 @@ function PortraitCard() {
   )
 }
 
+/** A simple outlined icon, the same as the contact list; it turns gold on hover. */
+function IconTile({ icon: TileIcon }) {
+  return (
+    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-solid text-ink transition-[background-color,border-color,color] duration-500 group-hover:border-white/15 group-hover:bg-white/5 group-hover:text-[#e7b54a]">
+      <TileIcon size={18} />
+    </span>
+  )
+}
+
+/** A fact card, styled like the skill cards: light, and black-and-gold on hover. */
 function Fact({ fact, index }) {
-  const FactIcon = fact.icon
+  const ease = 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]'
   const body = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-solid text-ink transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-bg">
-        <FactIcon size={17} />
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 origin-bottom scale-y-0 rounded-[inherit] bg-[#0f0f12] transition-transform group-hover:scale-y-100 group-focus-visible:scale-y-100 ${ease}`}
+      />
+      <span className="relative">
+        <IconTile icon={fact.icon} />
       </span>
-      <span className="min-w-0">
-        <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">{fact.label}</span>
-        <span className="block truncate text-[15px] font-medium text-ink">{fact.value}</span>
+      <span className="relative min-w-0 flex-1">
+        <span className={`block font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors group-hover:text-[#e7b54a] ${ease}`}>
+          {String(index + 1).padStart(2, '0')} · {fact.label}
+        </span>
+        <span className={`mt-0.5 block break-words text-[15px] font-medium leading-snug text-ink transition-colors group-hover:text-white ${ease}`}>
+          {fact.value}
+        </span>
       </span>
       {fact.href && (
-        <ArrowUpRight size={16} className="ml-auto shrink-0 text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+        <span
+          className={`relative grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-muted transition-[border-color,color,transform] group-hover:rotate-45 group-hover:border-[#e7b54a]/50 group-hover:text-[#e7b54a] ${ease}`}
+        >
+          <ArrowUpRight size={15} />
+        </span>
       )}
     </>
   )
   const classes =
-    'glass group flex items-center gap-3.5 rounded-2xl p-3.5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-soft-lg'
+    'glass group relative flex h-full items-center gap-4 overflow-hidden rounded-[22px] p-4 outline-none transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-soft-lg'
   return (
-    <Reveal delay={0.05 * index}>
+    <Reveal delay={0.05 * index} className="h-full">
       {fact.href ? (
         <a
           href={fact.href}
@@ -150,7 +173,9 @@ function Fact({ fact, index }) {
           {body}
         </a>
       ) : (
-        <div className={classes}>{body}</div>
+        <div tabIndex={0} className={classes}>
+          {body}
+        </div>
       )}
     </Reveal>
   )
@@ -172,7 +197,7 @@ export default function About() {
           </Reveal>
           {about.paragraphs.map((paragraph, i) => (
             <Reveal as="p" key={i} delay={0.12 + i * 0.05} className="mt-5 text-pretty text-lg leading-relaxed text-muted">
-              {paragraph}
+              <CollegeText>{paragraph}</CollegeText>
             </Reveal>
           ))}
           {showPlaceholder(about, site) && (
@@ -189,28 +214,33 @@ export default function About() {
         </div>
       </div>
 
-      {/* Interests */}
+      {/* Interests: an editorial index. Hovering a row fills it with ink. */}
       <div className="mt-24">
-        <Reveal className="eyebrow">What I'm into</Reveal>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal className="flex items-end justify-between gap-4">
+          <span className="eyebrow">What I'm into</span>
+          <span className="font-mono text-xs text-muted">{String(about.interests.length).padStart(2, '0')} topics</span>
+        </Reveal>
+        <ul className="mt-6 border-t border-line-strong">
           {about.interests.map((interest, i) => (
-            <Reveal key={interest.title} delay={0.06 * i}>
-              <TiltCard max={10} className="h-full">
-                <div className="glass h-full rounded-3xl p-6">
-                  <motion.span
-                    whileHover={{ rotate: 12, scale: 1.08 }}
-                    className="grid size-12 place-items-center rounded-2xl bg-ink text-bg shadow-soft"
-                    style={{ transform: 'translateZ(30px)' }}
-                  >
-                    <Icon name={interest.icon} size={20} />
-                  </motion.span>
-                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{interest.title}</h3>
-                  <p className="mt-1.5 text-muted">{interest.text}</p>
-                </div>
-              </TiltCard>
+            <Reveal as="li" key={interest.title} delay={0.06 * i} className="group relative overflow-hidden border-b border-line-strong">
+              <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" />
+              <div className="relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 px-1 py-6 transition-colors duration-300 sm:grid-cols-[4rem_minmax(0,1.1fr)_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-3 sm:py-8">
+                <span className="font-mono text-sm text-muted transition-colors duration-300 group-hover:text-accent">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="text-[clamp(1.4rem,3.6vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink transition-[color,transform] duration-500 group-hover:translate-x-2 group-hover:text-bg">
+                  {interest.title}
+                </h3>
+                <p className="col-start-2 row-start-2 text-pretty text-muted transition-colors duration-300 group-hover:text-bg/70 sm:col-start-3 sm:row-start-1">
+                  {interest.text}
+                </p>
+                <span className="col-start-3 row-start-1 grid size-11 place-items-center rounded-full border border-line-strong text-ink transition-[background-color,border-color,color,transform] duration-500 group-hover:rotate-[-20deg] group-hover:border-transparent group-hover:bg-accent group-hover:text-[#111114] sm:col-start-4 sm:size-12">
+                  <Icon name={interest.icon} size={18} />
+                </span>
+              </div>
             </Reveal>
           ))}
-        </div>
+        </ul>
       </div>
     </Section>
   )
